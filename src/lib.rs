@@ -251,7 +251,10 @@ mod tests {
         let mut mgr = LibvaManager::new("libva");
         let disp = make_display("disp1", "i965");
         mgr.add_display(disp.clone()).unwrap();
-        assert_eq!(mgr.add_display(disp), Err(LibvaError::Duplicate("disp1".to_string())));
+        assert_eq!(
+            mgr.add_display(disp),
+            Err(LibvaError::Duplicate("disp1".to_string()))
+        );
     }
 
     #[test]
@@ -276,7 +279,10 @@ mod tests {
         mgr.add_display(disp).unwrap();
         assert!(mgr.set_display_enabled("disp1", false).is_ok());
         assert!(!mgr.get_display("disp1").unwrap().enabled);
-        assert_eq!(mgr.set_display_enabled("none", true), Err(LibvaError::NotFound("none".to_string())));
+        assert_eq!(
+            mgr.set_display_enabled("none", true),
+            Err(LibvaError::NotFound("none".to_string()))
+        );
     }
 
     #[test]
