@@ -12,6 +12,7 @@ pub enum VaProfile {
     MPEG2Simple,
     MPEG2Main,
     H264Baseline,
+    H264ConstrainedBaseline,
     H264Main,
     H264High,
     VC1Simple,
@@ -21,6 +22,8 @@ pub enum VaProfile {
     JPEGBaseline,
     VP8Version0_3,
     VP9Profile0,
+    VP9Profile1,
+    VP9Profile2,
     HEVCMain,
     HEVCMain10,
     None,
@@ -33,8 +36,11 @@ pub enum VaEntrypoint {
     IZZ,
     FEI,
     EncSlice,
+    EncSliceLP,
     EncPicture,
     EncQP,
+    VideoProc,
+    Stats,
     None,
 }
 
@@ -78,6 +84,131 @@ pub struct VaDisplay {
     pub id: String,
     pub driver_name: String,
     pub enabled: bool,
+}
+
+impl VaProfile {
+    /// Map a `vainfo` profile name (e.g. `VAProfileH264High`) to a variant.
+    pub fn from_vainfo_name(name: &str) -> Option<Self> {
+        let suffix = name.strip_prefix("VAProfile")?;
+        Some(match suffix {
+            "MPEG2Simple" => Self::MPEG2Simple,
+            "MPEG2Main" => Self::MPEG2Main,
+            "H264Baseline" => Self::H264Baseline,
+            "H264ConstrainedBaseline" => Self::H264ConstrainedBaseline,
+            "H264Main" => Self::H264Main,
+            "H264High" => Self::H264High,
+            "VC1Simple" => Self::VC1Simple,
+            "VC1Main" => Self::VC1Main,
+            "VC1Advanced" => Self::VC1Advanced,
+            "H263Baseline" => Self::H263Baseline,
+            "JPEGBaseline" => Self::JPEGBaseline,
+            "VP8Version0_3" => Self::VP8Version0_3,
+            "VP9Profile0" => Self::VP9Profile0,
+            "VP9Profile1" => Self::VP9Profile1,
+            "VP9Profile2" => Self::VP9Profile2,
+            "HEVCMain" => Self::HEVCMain,
+            "HEVCMain10" => Self::HEVCMain10,
+            _ => return None,
+        })
+    }
+
+    /// Canonical `vainfo`-style name for this profile.
+    pub fn vainfo_name(self) -> &'static str {
+        match self {
+            Self::MPEG2Simple => "VAProfileMPEG2Simple",
+            Self::MPEG2Main => "VAProfileMPEG2Main",
+            Self::H264Baseline => "VAProfileH264Baseline",
+            Self::H264ConstrainedBaseline => "VAProfileH264ConstrainedBaseline",
+            Self::H264Main => "VAProfileH264Main",
+            Self::H264High => "VAProfileH264High",
+            Self::VC1Simple => "VAProfileVC1Simple",
+            Self::VC1Main => "VAProfileVC1Main",
+            Self::VC1Advanced => "VAProfileVC1Advanced",
+            Self::H263Baseline => "VAProfileH263Baseline",
+            Self::JPEGBaseline => "VAProfileJPEGBaseline",
+            Self::VP8Version0_3 => "VAProfileVP8Version0_3",
+            Self::VP9Profile0 => "VAProfileVP9Profile0",
+            Self::VP9Profile1 => "VAProfileVP9Profile1",
+            Self::VP9Profile2 => "VAProfileVP9Profile2",
+            Self::HEVCMain => "VAProfileHEVCMain",
+            Self::HEVCMain10 => "VAProfileHEVCMain10",
+            Self::None => "VAProfileNone",
+        }
+    }
+}
+
+impl VaEntrypoint {
+    /// Map a `vainfo` entrypoint name (e.g. `VAEntrypointVLD`) to a variant.
+    pub fn from_vainfo_name(name: &str) -> Option<Self> {
+        let suffix = name.strip_prefix("VAEntrypoint")?;
+        Some(match suffix {
+            "VLD" => Self::VLD,
+            "IZZ" => Self::IZZ,
+            "FEI" => Self::FEI,
+            "EncSlice" => Self::EncSlice,
+            "EncSliceLP" => Self::EncSliceLP,
+            "EncPicture" => Self::EncPicture,
+            "EncQP" => Self::EncQP,
+            "VideoProc" => Self::VideoProc,
+            "Stats" => Self::Stats,
+            _ => return None,
+        })
+    }
+
+    /// Canonical `vainfo`-style name for this entrypoint.
+    pub fn vainfo_name(self) -> &'static str {
+        match self {
+            Self::VLD => "VAEntrypointVLD",
+            Self::IZZ => "VAEntrypointIZZ",
+            Self::FEI => "VAEntrypointFEI",
+            Self::EncSlice => "VAEntrypointEncSlice",
+            Self::EncSliceLP => "VAEntrypointEncSliceLP",
+            Self::EncPicture => "VAEntrypointEncPicture",
+            Self::EncQP => "VAEntrypointEncQP",
+            Self::VideoProc => "VAEntrypointVideoProc",
+            Self::Stats => "VAEntrypointStats",
+            Self::None => "VAEntrypointNone",
+        }
+    }
+}
+
+/// A parsed `vainfo` report: driver identity plus supported
+/// (profile, entrypoint) capability pairs.
+#[derive(Debug, Clone)]
+pub struct VainfoReport {
+    pub api_version: String,
+    pub driver_version: String,
+    pub capabilities: Vec<(VaProfile, VaEntrypoint)>,
+}
+
+/// Parse `vainfo` stdout into a [`VainfoReport`].
+pub fn parse_vainfo(text: &str) -> VainfoReport {
+    let mut report = VainfoReport {
+        api_version: String::new(),
+        driver_version: String::new(),
+        capabilities: Vec::new(),
+    };
+    for line in text.lines() {
+        let line = line.trim();
+        if let Some(rest) = line.strip_prefix("vainfo: VA-API version:") {
+            report.api_version = rest.trim().to_string();
+        } else if let Some(rest) = line.strip_prefix("vainfo: Driver version:") {
+            report.driver_version = rest.trim().to_string();
+        } else if line.starts_with("VAProfile") {
+            // "VAProfileX    :    VAEntrypointY"
+            if let Some((prof, ep)) = line.split_once(':') {
+                let prof = prof.trim();
+                let ep = ep.trim();
+                if let (Some(p), Some(e)) = (
+                    VaProfile::from_vainfo_name(prof),
+                    VaEntrypoint::from_vainfo_name(ep),
+                ) {
+                    report.capabilities.push((p, e));
+                }
+            }
+        }
+    }
+    report
 }
 
 /// Errors for the libva domain.
