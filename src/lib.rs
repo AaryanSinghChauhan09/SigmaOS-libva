@@ -1,3 +1,4 @@
+#![forbid(unsafe_code)]
 //! SigmaOS-libva: Video Acceleration API (VAAPI) model.
 //!
 //! Models VA displays, surfaces, codecs, profiles, image formats,

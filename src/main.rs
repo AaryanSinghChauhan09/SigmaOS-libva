@@ -1,3 +1,4 @@
+#![forbid(unsafe_code)]
 //! sigmaos-libva CLI — probe and inspect VA-API capabilities via vainfo.
 //!
 //! Commands:
