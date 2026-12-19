@@ -1,6 +1,6 @@
 ---
 name: sigmaos-libva-maintenance
-description: Maintain SigmaOS-libva (system): No GitHub description is set; component scope remains unclassified.
+description: "Maintain SigmaOS-libva (system): No GitHub description is set; component scope remains unclassified."
 ---
 
 # SigmaOS-libva Maintenance & Parity Skill
