@@ -3,7 +3,7 @@ name = "SigmaOS-libva"
 tier = 2
 stability = "beta"
 language = "rust"
-description = "No GitHub description is set; component scope remains unclassified."
+description = "Models VA displays, surfaces, codecs, profiles, image formats, and hardware-accelerated video processing"
 upstream = []
 
 [contract]
