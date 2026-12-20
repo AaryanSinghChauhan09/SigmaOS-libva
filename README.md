@@ -1,6 +1,6 @@
 # SigmaOS-libva
 
-No GitHub description is set; component scope remains unclassified.
+Video Acceleration API (VAAPI) model.
 
 - **Category:** System Libraries
 - **Engine:** system_library
