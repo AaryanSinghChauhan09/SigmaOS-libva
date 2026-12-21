@@ -1,10 +1,10 @@
 # SigmaOS-libva
 
-No GitHub description is set; component scope remains unclassified
+Models VA displays, surfaces, codecs, profiles, image formats, and hardware-accelerated video processing
 
 ## Overview
 
-`SigmaOS-libva` is a SigmaOS component repository. It follows the fleet-wide
+`SigmaOS-libva` — Models VA displays, surfaces, codecs, profiles, image formats, and hardware-accelerated video processing. It follows the fleet-wide
 engineering principles: single responsibility, fail-fast errors, secure
 defaults, AAA-tested code, and SigmaOS identity only.
 

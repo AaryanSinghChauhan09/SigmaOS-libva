@@ -1,6 +1,6 @@
 # SigmaOS-libva Component Wiki
 
-No GitHub description is set; component scope remains unclassified
+Models VA displays, surfaces, codecs, profiles, image formats, and hardware-accelerated video processing
 
 ## Component contract
 
