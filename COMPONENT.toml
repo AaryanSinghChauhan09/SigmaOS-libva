@@ -7,7 +7,7 @@ description = "Models VA displays, surfaces, codecs, profiles, image formats, an
 upstream = []
 
 [contract]
-provides = ["component"]
+provides = ["libva", "sigmaos-libva"]
 depends_on = []
 
 [maturity]
