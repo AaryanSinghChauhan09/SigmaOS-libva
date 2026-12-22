@@ -4,7 +4,7 @@ Models VA displays, surfaces, codecs, profiles, image formats, and hardware-acce
 
 ## Component contract
 
-- **Provides:** component
+- **Provides:** `libva`, `sigmaos-libva`
 - **Maturity:** Implemented
 - **Language:** rust
 
