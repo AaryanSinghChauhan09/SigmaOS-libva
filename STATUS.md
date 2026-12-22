@@ -4,7 +4,7 @@
 
 ## 1. Current Working Status
 
-- **Description:** Models VA displays, surfaces, codecs, profiles, image formats, and hardware-accelerated video processing.
+- **Description:** Models VA displays, surfaces, codecs, profiles, image formats, and hardware-accelerated video processing
 - **Working State:** **Implemented & Tested**
 - **Component Metadata:** Name `SigmaOS-libva` · Version `0.1.0` · Kind `system_library` · Category `System Libraries`
 - **Declared Maturity:** `Implemented` | **Active Registry (`COMPONENTS-ACTIVE.toml`):** No
